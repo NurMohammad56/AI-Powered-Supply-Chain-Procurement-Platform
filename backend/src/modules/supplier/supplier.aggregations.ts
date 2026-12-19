@@ -66,7 +66,7 @@ export async function supplierPerformanceScores(
             $cond: [
               {
                 $lte: [
-                  '$closedAt',
+                  { $ifNull: ['$closedAt', '$updatedAt'] },
                   { $ifNull: ['$lines.expectedDeliveryAt', '$expectedDeliveryAt'] },
                 ],
               },
@@ -96,7 +96,7 @@ export async function supplierPerformanceScores(
             0,
           ],
         },
-        qualityRejectRate: 0,
+        qualityRejectRate: { $literal: 0 },
         averageUnitPrice: {
           $cond: [{ $gt: ['$lineCount', 0] }, { $divide: ['$priceSum', '$lineCount'] }, 0],
         },
@@ -129,4 +129,48 @@ export async function supplierPerformanceScores(
       overall: Math.round(overall * 100) / 100,
     };
   });
+}
+
+/**
+ * Nightly `scheduled.supplier.score_recompute`: computes scores for every
+ * active tenant and writes them onto `suppliers.performanceScore`.
+ */
+export async function recomputeSupplierScores(): Promise<number> {
+  const { Factory } = await import('../auth/models/factory.model.js');
+  const { Supplier } = await import('./models/supplier.model.js');
+  const { tenantStorage } = await import('../../shared/db/tenancyPlugin.js');
+  let updated = 0;
+  for await (const factory of Factory.find({ status: { $in: ['active', 'trial'] } })
+    .select({ _id: 1 })
+    .cursor()) {
+    const tenantId = factory._id;
+    await tenantStorage.run({ tenantId }, async () => {
+      const rows = await supplierPerformanceScores({ tenantId });
+      if (rows.length === 0) return;
+      const prices = rows.map((r) => r.averageUnitPrice).filter((p) => p > 0);
+      const minPrice = Math.min(...prices);
+      const spread = Math.max(1, Math.max(...prices) - minPrice);
+      const now = new Date();
+      for (const r of rows) {
+        const price = r.averageUnitPrice <= 0 ? 0 : 1 - (r.averageUnitPrice - minPrice) / spread;
+        await Supplier.updateOne(
+          { _id: r.supplierId },
+          {
+            $set: {
+              performanceScore: {
+                overall: Math.min(100, Math.max(0, r.overall)),
+                onTimeDeliveryRate: r.onTimeDeliveryRate,
+                qualityRejectRate: r.qualityRejectRate,
+                priceCompetitiveness: Math.round(price * 10000) / 100,
+                sampleSize: r.sampleSize,
+                computedAt: now,
+              },
+            },
+          },
+        ).exec();
+        updated += 1;
+      }
+    });
+  }
+  return updated;
 }

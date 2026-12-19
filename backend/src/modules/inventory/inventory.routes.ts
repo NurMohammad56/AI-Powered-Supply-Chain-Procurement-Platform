@@ -32,6 +32,7 @@ import { inventoryController } from './inventory.controller.js';
 export const inventoryRouter = Router();
 
 // -------- Warehouses --------
+inventoryRouter.get('/balances', rbacFor('inventory.item.read'), inventoryController.listAllBalances);
 inventoryRouter.get(
   '/warehouses',
   rbacFor('inventory.item.read'),

@@ -41,6 +41,7 @@ export type Capability =
   | 'po.cancel'
   | 'po.read'
   // AI
+  | 'ai.forecast.read'
   | 'ai.forecast.generate'
   | 'ai.forecast.override'
   // Reporting

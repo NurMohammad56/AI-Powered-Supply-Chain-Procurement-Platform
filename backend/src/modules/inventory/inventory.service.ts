@@ -560,6 +560,11 @@ export class InventoryService {
     return pagedView(page, toMovementView);
   }
 
+  async listAllBalances(_ctx: TenantContext): Promise<StockBalanceView[]> {
+    const balances = await inventoryRepository.listAllBalances();
+    return balances.map(toBalanceView);
+  }
+
   async getItemBalances(ctx: TenantContext, itemId: Types.ObjectId): Promise<StockBalanceView[]> {
     const item = await inventoryRepository.findItemById(itemId);
     assertTenantOwns(item, ctx);

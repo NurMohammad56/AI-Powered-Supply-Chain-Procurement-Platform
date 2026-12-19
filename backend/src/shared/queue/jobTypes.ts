@@ -76,10 +76,12 @@ export interface PoDeliveryOverdueCheckJob {
 export type ScheduledJobName =
   | 'scheduled.quotation.expiry_check'
   | 'scheduled.po.delivery_overdue_check'
-  | 'scheduled.inventory.low_stock_monitor';
+  | 'scheduled.inventory.low_stock_monitor'
+  | 'scheduled.supplier.score_recompute';
 
 export type ScheduledJobMap = {
   'scheduled.inventory.low_stock_monitor': { tenantId?: never };
+  'scheduled.supplier.score_recompute': { tenantId?: never };
   'scheduled.quotation.expiry_check': QuotationExpiryCheckJob;
   'scheduled.po.delivery_overdue_check': PoDeliveryOverdueCheckJob;
 };

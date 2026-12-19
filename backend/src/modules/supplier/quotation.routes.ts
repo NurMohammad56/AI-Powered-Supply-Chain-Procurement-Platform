@@ -76,3 +76,8 @@ publicQuotationRouter.post(
   validate(SubmitQuotationResponseSchema),
   quotationController.submitResponse,
 );
+publicQuotationRouter.get(
+  '/responses/:token',
+  validate(QuotationTokenParamSchema, 'params'),
+  quotationController.getPublic,
+);

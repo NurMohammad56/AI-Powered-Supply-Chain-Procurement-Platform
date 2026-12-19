@@ -158,6 +158,10 @@ export class InventoryRepository {
   ): Promise<StockBalanceDoc | null> {
     return StockBalance.findOne({ itemId, warehouseId }).lean<StockBalanceDoc>().exec();
   }
+  /** Every balance row of the current tenant (tenancy plugin scopes the query). */
+  async listAllBalances(): Promise<StockBalanceDoc[]> {
+    return StockBalance.find({}).lean<StockBalanceDoc[]>().exec();
+  }
   async listBalancesForItem(itemId: Types.ObjectId): Promise<StockBalanceDoc[]> {
     return StockBalance.find({ itemId }).lean<StockBalanceDoc[]>().exec();
   }

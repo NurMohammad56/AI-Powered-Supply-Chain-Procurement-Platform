@@ -141,6 +141,11 @@ export const inventoryController = {
       limit: result.limit,
     });
   }),
+  listAllBalances: asyncHandler(async (req, res) => {
+    const ctx = requireContext(req);
+    const result = await inventoryService.listAllBalances(ctx);
+    return ok(req, res, result);
+  }),
   getItemBalances: asyncHandler(async (req, res) => {
     const ctx = requireContext(req);
     const result = await inventoryService.getItemBalances(ctx, objId(req.params.id ?? ''));
