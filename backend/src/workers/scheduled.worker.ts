@@ -10,6 +10,7 @@ import { QuotationRequest } from '../modules/supplier/models/quotationRequest.mo
 import { PurchaseOrder } from '../modules/po/models/purchaseOrder.model.js';
 import { notifyDeliveryOverdue } from '../modules/po/po.notifications.js';
 import { runLowStockMonitor } from '../modules/inventory/lowStock.automation.js';
+import { recomputeSupplierScores } from '../modules/supplier/supplier.aggregations.js';
 
 /**
  * Scheduled worker for "fire later" cron-style jobs:
@@ -32,6 +33,10 @@ export function startScheduledWorker(): Worker<ScheduledJobMap[keyof ScheduledJo
       if (job.name === 'scheduled.inventory.low_stock_monitor') {
         await runLowStockMonitor();
         return { ok: true };
+      }
+      if (job.name === 'scheduled.supplier.score_recompute') {
+        const updated = await recomputeSupplierScores();
+        return { ok: true, updated };
       }
       if (!job.data.tenantId) throw new Error('Tenant ID required for scheduled job');
       return tenantStorage.run({ tenantId: new Types.ObjectId(job.data.tenantId) }, async () => {

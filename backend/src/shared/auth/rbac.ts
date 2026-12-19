@@ -33,6 +33,7 @@ const MATRIX: Readonly<Record<Role, ReadonlySet<Capability>>> = {
     'po.receive',
     'po.cancel',
     'po.read',
+    'ai.forecast.read',
     'ai.forecast.generate',
     'ai.forecast.override',
     'rpt.read',
@@ -65,6 +66,7 @@ const MATRIX: Readonly<Record<Role, ReadonlySet<Capability>>> = {
     'po.dispatch',
     'po.receive',
     'po.read',
+    'ai.forecast.read',
     'ai.forecast.generate',
     'ai.forecast.override',
     'rpt.read',
@@ -72,6 +74,7 @@ const MATRIX: Readonly<Record<Role, ReadonlySet<Capability>>> = {
     'user.invite',
   ]),
   warehouse_staff: new Set<Capability>([
+    'ai.forecast.read',
     'file.upload',
     'inventory.item.read',
     'inventory.movement.create',
@@ -80,6 +83,7 @@ const MATRIX: Readonly<Record<Role, ReadonlySet<Capability>>> = {
     'supplier.read',
   ]),
   viewer: new Set<Capability>([
+    'ai.forecast.read',
     'inventory.item.read',
     'supplier.read',
     'po.read',

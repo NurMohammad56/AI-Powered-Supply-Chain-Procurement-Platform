@@ -40,6 +40,14 @@ async function bootstrap(): Promise<void> {
     await scheduledQueue.removeJobScheduler('inventory-low-stock-monitor');
   }
 
+  // Nightly supplier performance scores (FR-SUP-08), plus one run at boot.
+  await scheduledQueue.upsertJobScheduler(
+    'supplier-score-recompute',
+    { pattern: '0 2 * * *' },
+    { name: 'scheduled.supplier.score_recompute', data: {} },
+  );
+  await scheduledQueue.add('scheduled.supplier.score_recompute', {});
+
   logger.info(
     { event: 'worker.ready', queues: workers.map((w) => w.name) },
     'BullMQ workers running',

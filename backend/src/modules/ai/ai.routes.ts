@@ -28,7 +28,7 @@ aiRouter.get(
 
 aiRouter.get(
   '/forecasts',
-  rbacFor('ai.forecast.generate'),
+  rbacFor('ai.forecast.read'),
   validate(ListForecastsQuerySchema, 'query'),
   aiController.listForecasts,
 );
@@ -42,19 +42,19 @@ aiRouter.post(
 );
 aiRouter.get(
   '/forecasts/:id',
-  rbacFor('ai.forecast.generate'),
+  rbacFor('ai.forecast.read'),
   validate(ForecastIdParamSchema, 'params'),
   aiController.getForecast,
 );
 aiRouter.get(
   '/forecasts/:id/evaluation',
-  rbacFor('ai.forecast.generate'),
+  rbacFor('ai.forecast.read'),
   validate(ForecastIdParamSchema, 'params'),
   aiController.forecastEvaluation,
 );
 aiRouter.get(
   '/forecasts/:id/visualization',
-  rbacFor('ai.forecast.generate'),
+  rbacFor('ai.forecast.read'),
   validate(ForecastIdParamSchema, 'params'),
   aiController.forecastVisualization,
 );

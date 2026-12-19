@@ -39,7 +39,10 @@ export class AiRepository {
     if (args.horizonDays) filter.horizonDays = args.horizonDays;
     const after = decodeCursor(args.cursor);
     if (after) filter._id = { $gt: after };
+    // List views never need the raw prompt/response or the input series (the
+    // bulk of each document); leaving them out keeps the list fast.
     const rows = await Forecast.find(filter)
+      .select({ rawPrompt: 0, rawResponse: 0, inputSeries: 0 })
       .sort({ _id: 1 })
       .limit(args.limit + 1)
       .lean<ForecastDoc[]>()

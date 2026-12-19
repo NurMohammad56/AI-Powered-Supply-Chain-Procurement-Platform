@@ -234,6 +234,49 @@ export class QuotationService {
    * one-time token. NOT tenant-scoped via JWT; tenant is derived from
    * the quotation document found by token.
    */
+  /**
+   * Public read for the supplier response page. Token-gated, returns only what
+   * the invited supplier needs to price: buyer name, lines, deadline, state.
+   */
+  async getPublicByToken(token: string) {
+    const stub = await quotationRepository.findByTokenGlobal(token);
+    if (!stub) {
+      throw new UnauthorizedError(ErrorCodes.QUOTE_INVALID_TOKEN, 'Invalid response token');
+    }
+    return quotationRepository.withScope(stub.tenantId, async () => {
+      const q = await quotationRepository.findByToken(token);
+      const inv = q?.supplierInvitations.find((i) => i.responseToken === token);
+      if (!q || !inv) {
+        throw new UnauthorizedError(ErrorCodes.QUOTE_INVALID_TOKEN, 'Invalid response token');
+      }
+      const { Factory } = await import('../auth/models/factory.model.js');
+      const [factory, supplier, items] = await Promise.all([
+        Factory.findById(q.tenantId).select({ name: 1 }).lean().exec(),
+        supplierRepository.findById(inv.supplierId),
+        Promise.all(q.lines.map((l) => inventoryRepository.findItemById(l.itemId))),
+      ]);
+      return {
+        number: q.number,
+        status: q.status,
+        validUntil: q.validUntil.toISOString(),
+        expired: q.validUntil.getTime() < Date.now(),
+        buyerName: factory?.name ?? '',
+        supplierName: supplier?.legalName ?? '',
+        responded: Boolean(inv.response),
+        submittedAt: inv.response?.submittedAt?.toISOString() ?? null,
+        lines: q.lines.map((l, i) => ({
+          itemId: l.itemId.toString(),
+          sku: items[i]?.sku ?? '',
+          name: items[i]?.name ?? '',
+          unit: items[i]?.unit ?? '',
+          quantity: l.quantity,
+          targetDeliveryDate: l.targetDeliveryDate?.toISOString() ?? null,
+          remarks: l.remarks,
+        })),
+      };
+    });
+  }
+
   async submitResponse(token: string, input: SubmitQuotationResponse): Promise<QuotationView> {
     const stub = await quotationRepository.findByTokenGlobal(token);
     if (!stub) {

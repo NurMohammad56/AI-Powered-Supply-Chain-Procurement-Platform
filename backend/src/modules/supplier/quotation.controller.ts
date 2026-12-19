@@ -53,6 +53,10 @@ export const quotationController = {
    * Public token-gated endpoint - NOT tenant-scoped via JWT.
    * Tenant identity is derived from the quotation document.
    */
+  getPublic: asyncHandler(async (req, res) => {
+    const result = await quotationService.getPublicByToken(req.params.token ?? '');
+    return ok(req, res, result);
+  }),
   submitResponse: asyncHandler(async (req, res) => {
     const result = await quotationService.submitResponse(req.params.token ?? '', req.body);
     return ok(req, res, result);
